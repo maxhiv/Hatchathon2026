@@ -1,0 +1,27 @@
+# Next.js
+.next
+out
+node_modules
+*.pem
+
+# Testing
+.pytest_cache
+.coverage
+
+# Production
+build
+dist
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files
+.env
+.env.local
+.env.*.local

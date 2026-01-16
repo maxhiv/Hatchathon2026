@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: hatchathon-db
+    environment:
+      POSTGRES_USER: hatchathon
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+      POSTGRES_DB: hatchathon
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - hatchathon
+
+  redis:
+    image: redis:7-alpine
+    container_name: hatchathon-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - hatchathon
+
+  api:
+    build:
+      context: ../../apps/api
+      dockerfile: Dockerfile
+    container_name: hatchathon-api
+    environment:
+      DATABASE_URL: postgresql://hatchathon:${DB_PASSWORD:-changeme}@postgres:5432/hatchathon
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - hatchathon
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  ui:
+    build:
+      context: ../../apps/ui
+      dockerfile: Dockerfile
+    container_name: hatchathon-ui
+    environment:
+      NEXT_PUBLIC_API_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    networks:
+      - hatchathon
+
+  transcribe-worker:
+    build:
+      context: ../../workers/transcribe
+      dockerfile: Dockerfile
+    container_name: hatchathon-transcribe
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    networks:
+      - hatchathon
+    command: celery -A worker worker --loglevel=info
+
+  segment-worker:
+    build:
+      context: ../../workers/segment
+      dockerfile: Dockerfile
+    container_name: hatchathon-segment
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://hatchathon:${DB_PASSWORD:-changeme}@postgres:5432/hatchathon
+    depends_on:
+      - redis
+      - postgres
+    networks:
+      - hatchathon
+    command: celery -A worker worker --loglevel=info
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  hatchathon:
+    driver: bridge

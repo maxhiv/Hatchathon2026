@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "video": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "duration": { "type": "number" },
+        "uploadedAt": { "type": "string", "format": "date-time" },
+        "status": { "enum": ["processing", "ready", "failed"] }
+      },
+      "required": ["id", "title", "duration", "uploadedAt", "status"]
+    },
+    "segment": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "videoId": { "type": "string" },
+        "startTime": { "type": "number" },
+        "endTime": { "type": "number" },
+        "transcription": { "type": "string" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["id", "videoId", "startTime", "endTime"]
+    }
+  }
+}

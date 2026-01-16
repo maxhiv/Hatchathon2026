@@ -1,0 +1,8 @@
+{
+  "name": "hatchathon2026",
+  "private": true,
+  "workspaces": [
+    "apps/ui",
+    "packages/*"
+  ]
+}
